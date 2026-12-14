@@ -34,3 +34,21 @@ git submodule add https://github.com/billpg/PinkDragonShared.git path/to/shared
 
 Then have the game's own build/publish step copy the needed file(s) from that
 submodule into its published output, same as any other static asset.
+
+If the game is hosted on `statichost.uk` (as most Pink Dragon Games are) then the
+JS will need have a version tag on the link URL, because this host returns all
+non-html files with a one year cache header. The following code (copied from
+WordLoom) will work for the publication python script to find/replace that string
+when this sub-module changes.
+
+``` Python
+print("Stamping shared/stats.js's content hash into index.html")
+stats_js_hash = hashlib.md5(Path("./WebApp/src/shared/stats.js").read_bytes()).hexdigest()[:10]
+index_path = Path("./public/index.html")
+index_html = index_path.read_text(encoding="utf-8")
+stamped_html = index_html.replace("shared/stats.js?v=STATS_JS_VERSION", f"shared/stats.js?v={stats_js_hash}")
+assert stamped_html != index_html, "STATS_JS_VERSION placeholder not found in index.html"
+index_path.write_text(stamped_html, encoding="utf-8")
+```
+
+
