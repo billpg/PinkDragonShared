@@ -12,6 +12,14 @@ shared module was never an option) and means updating this repo never silently
 changes a live game - each game's submodule pointer has to be bumped and
 redeployed on purpose.
 
+This repo is public, even though every other Pink Dragon Games repo is private:
+statichost.uk initializes submodules with a plain anonymous `git clone`, with no
+credentials carried over from whatever lets it clone the game's own (private)
+repo, so a private submodule fails every build with
+`fatal: could not read Username for 'https://github.com'`. There's nothing lost
+by this being public - every file here already ships verbatim to any visitor's
+browser on every game that uses it.
+
 See [billpg/PinkDragonGames](https://github.com/billpg/PinkDragonGames) for the
 backend API this talks to.
 
