@@ -25,6 +25,8 @@ backend API this talks to.
   `PinkDragonShared.getStats(gameId, date)`. Both resolve to `null` on any
   failure (offline, the service down, a bad response) rather than throwing -
   a stats outage should never affect the game itself.
+- **`cachebust.py`** - a game's own publish script imports this (see below) to
+  fix the stale-cache problem described under "Cache-busting on statichost.uk".
 
 ## 🔌 Using this in a game's repo
 
@@ -35,20 +37,33 @@ git submodule add https://github.com/billpg/PinkDragonShared.git path/to/shared
 Then have the game's own build/publish step copy the needed file(s) from that
 submodule into its published output, same as any other static asset.
 
-If the game is hosted on `statichost.uk` (as most Pink Dragon Games are) then the
-JS will need have a version tag on the link URL, because this host returns all
-non-html files with a one year cache header. The following code (copied from
-WordLoom) will work for the publication python script to find/replace that string
-when this sub-module changes.
+## 🧊 Cache-busting on statichost.uk
 
-``` Python
-print("Stamping shared/stats.js's content hash into index.html")
-stats_js_hash = hashlib.md5(Path("./WebApp/src/shared/stats.js").read_bytes()).hexdigest()[:10]
-index_path = Path("./public/index.html")
-index_html = index_path.read_text(encoding="utf-8")
-stamped_html = index_html.replace("shared/stats.js?v=STATS_JS_VERSION", f"shared/stats.js?v={stats_js_hash}")
-assert stamped_html != index_html, "STATS_JS_VERSION placeholder not found in index.html"
-index_path.write_text(stamped_html, encoding="utf-8")
+If the game is hosted on `statichost.uk` (as most Pink Dragon Games are), any JS
+pulled in from here needs a version tag on its URL, because this host returns
+every non-HTML file with a one-year immutable cache header - without that, a
+returning player's browser would never re-fetch a changed file after this
+submodule is updated.
+
+`cachebust.py`'s `stamp_version(html_path, placeholder, asset_path)` handles
+this: put a placeholder token in a query string in the game's own HTML (e.g.
+`shared/stats.js?v=STATS_JS_VERSION`), then call it once per asset, from the
+game's own publish script, after copying that asset into the published output
+but before that script finishes:
+
+```python
+import sys
+sys.path.insert(0, "path/to/shared")  # wherever this submodule lives in the game's repo
+from cachebust import stamp_version
+
+stamp_version("./public/index.html", "STATS_JS_VERSION", "./path/to/shared/stats.js")
 ```
+
+It replaces the placeholder with a content hash of `asset_path`'s bytes (not
+this repo's commit SHA - git itself isn't on PATH during statichost.uk's build,
+so reading git's internal state there would be fragile ground to build on, and
+a content hash only changes when the file's bytes actually do), and raises if
+the placeholder isn't found, so a typo fails the build loudly rather than
+shipping a URL nobody's browser ever re-fetches.
 
 
