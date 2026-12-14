@@ -40,6 +40,12 @@ backend API this talks to.
   script adds its own CSS once and uses only `pd-`-prefixed class names, so it
   won't clash with the game's styles. It keeps still for players who ask for
   reduced motion.
+- **`owl.js`** - billpg's owl seal: a small 🦉 fixed in the bottom-right corner of
+  the screen, linking to billpg.com in a new tab. A game just adds
+  `<script src="shared/owl.js"></script>` and calls `PinkDragonShared.owlSeal()`;
+  there's no element to position, and calling it twice still adds only one owl.
+  Semi-transparent until hovered, clear of phone notches and home bars, with a
+  44px tap target. Same `pd-` prefixed CSS convention as `dragon.js`.
 - **`cachebust.py`** - a game's own publish script imports this (see below) to
   fix the stale-cache problem described under "Cache-busting on statichost.uk".
 
