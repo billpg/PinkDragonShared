@@ -38,5 +38,7 @@
     }
   }
 
-  global.PinkDragonShared={submitCompletion,getStats};
+  // Added to (not replacing) PinkDragonShared, so this and dragon.js can be
+  // loaded in either order.
+  global.PinkDragonShared=Object.assign(global.PinkDragonShared||{},{submitCompletion,getStats});
 })(window);
