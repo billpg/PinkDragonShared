@@ -1,7 +1,7 @@
 # 🐉 Pink Dragon Shared
 
 Small, dependency-free client-side JS shared across Pink Dragon Games' individual
-game sites (Wordloom, and soon Sod's Law and Sudoku). Each game pulls this in as a
+game sites (Wordloom and Sod's Law, and soon Sudoku). Each game pulls this in as a
 git submodule rather than depending on it at runtime from another origin - every
 game is a plain static site with no build step, and
 [statichost.uk](https://statichost.uk) initializes git submodules automatically
@@ -33,6 +33,13 @@ backend API this talks to.
   `PinkDragonShared.getStats(gameId, date)`. Both resolve to `null` on any
   failure (offline, the service down, a bad response) rather than throwing -
   a stats outage should never affect the game itself.
+- **`dragon.js`** - a small flying pink dragon for a game's title bar, linking
+  to play.pinkdragongames.com. The game positions an empty element wherever it
+  has room, then calls `PinkDragonShared.flyingDragon(element)` (optionally with
+  `{driftX, driftY}`, how far in pixels it may wander; 12 and 5 by default). The
+  script adds its own CSS once and uses only `pd-`-prefixed class names, so it
+  won't clash with the game's styles. It keeps still for players who ask for
+  reduced motion.
 - **`cachebust.py`** - a game's own publish script imports this (see below) to
   fix the stale-cache problem described under "Cache-busting on statichost.uk".
 

@@ -1,0 +1,2 @@
+# Left behind when a game's publish.py imports cachebust.py from this submodule.
+__pycache__/
